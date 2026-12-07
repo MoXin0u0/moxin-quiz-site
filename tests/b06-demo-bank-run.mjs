@@ -11,7 +11,7 @@ const sw = readFileSync('service-worker.js', 'utf8');
 const id = 'MoXin_QuickStart_Demo';
 
 assert.equal(catalog[0].id, id, 'new visitors should see the demo first');
-assert.equal(catalog.length, 2, 'keep the ERP catalog entry unchanged');
+assert.equal(new Set(catalog.map(entry => entry.id)).size, catalog.length, 'catalog IDs must be unique');
 assert.equal(catalog[1].id, 'ERP_Planner_202509_V06');
 assert.equal(catalog[0].source.kind, 'v2-json', 'reuse the existing author-bank loader');
 assert.equal(catalog[0].source.url, './' + path);
@@ -56,3 +56,28 @@ assert.equal(inspected.report.valid, true);
 assert.equal(inspected.manifest.questionCount, 4);
 assert.equal(inspected.source.kind, 'author-catalog');
 console.log('B06-03 PASS: 4 original demo types, correct scoring, author catalog, offline asset and existing loader.');
+
+// The quality management bank is loaded on demand, not in the offline app shell.
+const qualityPath = 'author-banks/CIIE_Quality_Management_Past_Exams.json';
+const qualityBank = JSON.parse(readFileSync(qualityPath, 'utf8'));
+const qualityEntry = entries.find(entry => entry.id === 'CIIE_Quality_Management_Past_Exams');
+assert.ok(qualityEntry, 'quality management bank must be registered');
+assert.equal(qualityEntry.source.kind, 'v2-json');
+assert.equal(qualityEntry.source.url, './' + qualityPath);
+assert.equal(qualityEntry.version, qualityBank.manifest.version);
+assert.equal(qualityEntry.questionCount, 537);
+assert.equal(qualityBank.manifest.questionCount, 537);
+assert.equal(qualityBank.questions.length, 537);
+assert.equal(new Set(qualityBank.questions.map(q => q.id)).size, 537);
+assert.equal(new Set(qualityBank.questions.map(q => q.chapter)).size, 12);
+assert.ok(qualityBank.questions.every(q => q.type === 'single-choice' && q.explanation.trim() && q.options.some(o => o.id === q.answer[0])));
+const qualityInspected = await inspectAuthorBank(qualityEntry, { fetchImpl: async url => {
+  assert.equal(url, './' + qualityPath);
+  return { ok: true, json: async () => qualityBank };
+} });
+assert.equal(qualityInspected.report.valid, true, JSON.stringify(qualityInspected.report.issues));
+assert.equal(qualityInspected.report.summary.warnings, 0);
+assert.equal(qualityInspected.manifest.questionCount, 537);
+assert.equal(qualityInspected.manifest.metadata.sourceType, 'author');
+assert.ok(!sw.includes("'./" + qualityPath + "'"), 'large bank must not be precached in app shell');
+console.log('CIIE quality management bank: 537 questions, 12 sessions, author loader PASS (structure only).');

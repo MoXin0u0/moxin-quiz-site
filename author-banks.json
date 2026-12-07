@@ -27,5 +27,19 @@
       "manifestUrl": "./author-banks/ERP_Planner_202509_V06/manifest.json",
       "questionsUrl": "./author-banks/ERP_Planner_202509_V06/questions.json"
     }
+  },
+  {
+    "id": "CIIE_Quality_Management_Past_Exams",
+    "name": "中國工業工程學會｜品質管理考古題",
+    "description": "民國 110.01 至 115.06 共 12 場，保留原題號並附逐題詳解。學會送分或接受多種答案的題目，練習版調整之處另有註記。115.06 試卷抬頭印為第一次，依來源月份及 40 題題號與第二次答案表配對。",
+    "version": "1.1.0",
+    "author": "中國工業工程學會（試題及答案）",
+    "category": "品質管理",
+    "questionCount": 537,
+    "language": "zh-TW",
+    "source": {
+      "kind": "v2-json",
+      "url": "./author-banks/CIIE_Quality_Management_Past_Exams.json"
+    }
   }
 ]
