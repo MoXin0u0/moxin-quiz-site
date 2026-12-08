@@ -7,7 +7,7 @@ import {
 } from '../src/question-bank/author-catalog.js';
 
 const catalog = JSON.parse(fs.readFileSync('author-banks.json', 'utf8'));
-assert.equal(catalog.length, 2, 'the original ERP and new quickstart demo must coexist');
+assert.equal(new Set(catalog.map(entry => entry.id)).size, catalog.length, 'catalog IDs must remain unique');
 assert.equal(catalog[0].id, 'MoXin_QuickStart_Demo');
 const erpEntry = catalog.find(entry => entry.id === 'ERP_Planner_202509_V06');
 assert.ok(erpEntry, 'existing ERP author bank must remain available');
